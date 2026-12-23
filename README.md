@@ -14,7 +14,7 @@ I compared a model pretrained on everyday photos (ImageNet) with the same networ
 | Model | Validation accuracy after 10 epochs |
 |---|---|
 | Pretrained | 96.7% |
-| From zero | 75.1% (best epoch: 80.1%) |
+| From zero | 79.5% (best epoch: 82.5%) |
 
 The pretrained model scored **96.7% on the test set**.
 
@@ -26,3 +26,4 @@ The pretrained model scored **96.7% on the test set**.
 - One run of each model.
 - EuroSAT is a standard benchmark, and high scores on it are common.
 - A random split can put neighbouring land in both train and test, so results on a new region may be worse.
+- Results change between runs, even with the same seed. The from-zero model ended at 75.1% in one run and 79.5% in another.
