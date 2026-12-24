@@ -37,4 +37,4 @@ Grad-CAM (`layer2`) on the three River tiles misclassified as Highway by the RGB
 
 ## How to run
 
-Open `eurosat_land_classification_v2.ipynb` in Google Colab, select a GPU runtime and choose **Runtime → Run all**. The notebook downloads the dataset. On a T4 GPU, the download took about 22 minutes and CNN training about 48 minutes in my run.
+Open `eurosat_land_classification.ipynb` in Google Colab, select a GPU runtime and choose **Runtime → Run all**. The notebook downloads the dataset. On a T4 GPU, the download took about 22 minutes and CNN training about 48 minutes in my run.
