@@ -9,6 +9,8 @@ Classifying satellite tiles into 10 land-use classes, and testing whether all 13
 - **Training (ResNet18):** 15 epochs, AdamW, cosine learning-rate schedule, flip and 90° rotation augmentation, best checkpoint chosen on validation macro F1
 - **Seeds:** 42, 43, 44
 
+For 13-band input, the first conv layer of pretrained ResNet18 was expanded from 3 to 13 channels by copying RGB weights into Sentinel-2 B04/B03/B02 and initializing the remaining bands from their scaled channel mean.
+
 ## Results (test set, mean ± std over 3 seeds)
 
 | Model | Input | Accuracy (%) | Macro F1 | River→Highway errors (avg) |
@@ -26,7 +28,7 @@ Grad-CAM (`layer2`) on the three River tiles misclassified as Highway by the RGB
 
 ![Grad-CAM on River tiles predicted as Highway](results_gradcam_river_highway.png)
 
-![Confusion matrices, RGB and 13-band](results_confusion_comparison.png)
+![Confusion matrices (seed 42), RGB (98.74%) and 13-band (99.06%)](results_confusion_comparison.png)
 
 ## Limitations
 
