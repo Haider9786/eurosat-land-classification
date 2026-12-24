@@ -1,29 +1,40 @@
-# EuroSAT land classification
+# EuroSAT Land-Use Classification: RGB vs. 13-Band Sentinel-2
 
-A learning project: a model looks at a small satellite image and predicts which of 10 land types it shows.
+Classifying satellite tiles into 10 land-use classes, and testing whether all 13 Sentinel-2 bands help compared with RGB only.
 
-## Data
-EuroSAT (RGB): 27,000 images, 64×64 pixels. Stratified random split, seed 42:
-18,900 train, 4,050 validation, 4,050 test.
+## Setup
 
-## Method
-ResNet18, Adam (learning rate 0.0001), batch size 64, 10 epochs.
-I compared a model pretrained on everyday photos (ImageNet) with the same network trained from zero.
+- **Data:** EuroSAT multispectral, 27,000 tiles of 64×64 pixels
+- **Split:** stratified 70/15/15 (18,900 train, 4,050 validation, 4,050 test), same for all models
+- **Training (ResNet18):** 15 epochs, AdamW, cosine learning-rate schedule, flip and 90° rotation augmentation, best checkpoint chosen on validation macro F1
+- **Seeds:** 42, 43, 44
 
-## Results
-| Model | Validation accuracy after 10 epochs |
-|---|---|
-| Pretrained | 96.7% |
-| From zero | 79.5% (best epoch: 82.5%) |
+## Results (test set, mean ± std over 3 seeds)
 
-The pretrained model scored **96.7% on the test set**.
+| Model | Input | Accuracy (%) | Macro F1 | River→Highway errors (avg) |
+|---|---|---|---|---|
+| Random Forest | 13-band statistics + NDVI, NDWI, NDBI | 91.34 ± 0.09 | 0.9096 ± 0.0011 | 8.0 |
+| ResNet18, from scratch | RGB | 95.48 ± 0.33 | 0.9533 ± 0.0035 | 8.7 |
+| ResNet18, ImageNet-pretrained | RGB | 98.71 ± 0.03 | 0.9866 ± 0.0002 | 3.0 |
+| ResNet18, ImageNet-pretrained | 13 bands | 98.91 ± 0.11 | 0.9885 ± 0.0011 | 1.3 |
 
-## Mistakes
-- AnnualCrop and PermanentCrop were mixed up most (20 images, both directions).
-- River was guessed as Highway 15 times. Both are long thin strips, and at least one of the five images I checked seems to contain a road. This is a likely explanation, not a tested one.
+The 13-band model scored slightly higher than the RGB model. For seed 42, an exact McNemar test found **no statistically significant difference** (36 tiles correct only with 13 bands, 23 only with RGB, p = 0.1175).
+
+## Error analysis
+
+Grad-CAM (`layer2`) on the three River tiles misclassified as Highway by the RGB model (seed 42) shows activation on parts of thin, road-like linear features. This suggests, but does not prove, that these features drove the errors.
+
+![Grad-CAM on River tiles predicted as Highway](results_gradcam_river_highway.png)
+
+![Confusion matrices, RGB and 13-band](results_confusion_comparison.png)
 
 ## Limitations
-- One run of each model.
-- EuroSAT is a standard benchmark, and high scores on it are common.
-- A random split can put neighbouring land in both train and test, so results on a new region may be worse.
-- Results change between runs, even with the same seed. The from-zero model ended at 75.1% in one run and 79.5% in another.
+
+- Tiles were split randomly, so nearby areas may appear in both train and test. Accuracy may be optimistic.
+- The from-scratch and pretrained models used different learning rates (1e-3 and 3e-4), so their gap is not due to pretraining alone.
+- River→Highway errors are very few, so changes in them should not be over-interpreted.
+- The McNemar test covers one seed and one test split.
+
+## How to run
+
+Open `eurosat_land_classification_v2.ipynb` in Google Colab, select a GPU runtime and choose **Runtime → Run all**. The notebook downloads the dataset. On a T4 GPU, the download took about 22 minutes and CNN training about 48 minutes in my run.
